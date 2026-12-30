@@ -19,4 +19,4 @@ cd Source-Code
 flutter test
 ```
 
-The foundation includes beat route/customer/stop models, an in-memory repository, a Material 3 shell, today-beat progress, and navigation placeholders for visits, customers, and profile.
+The foundation includes beat route/customer/stop models, an in-memory repository, responsive Material 3 navigation, today-beat progress, visit cards, customer directory, and profile screens. The blue-and-white interface adapts from mobile bottom navigation to a desktop navigation rail.
