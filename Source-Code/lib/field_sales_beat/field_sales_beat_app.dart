@@ -346,14 +346,22 @@ class _BrandMark extends StatelessWidget {
   }
 }
 
-class _TodayBeatView extends StatelessWidget {
+class _TodayBeatView extends StatefulWidget {
   const _TodayBeatView({required this.route});
 
   final BeatRoute route;
 
   @override
+  State<_TodayBeatView> createState() => _TodayBeatViewState();
+}
+
+class _TodayBeatViewState extends State<_TodayBeatView> {
+  int _chartPeriod = 7;
+
+  @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 760;
+    final route = widget.route;
 
     return Scaffold(
       appBar: _buildAppBar(context),
@@ -382,6 +390,114 @@ class _TodayBeatView extends StatelessWidget {
                     style: TextStyle(color: _muted, fontSize: 14),
                   ),
                   const SizedBox(height: 22),
+                  const Text(
+                    'Performance overview',
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: isWide ? 4 : 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: isWide ? 1.55 : 1.45,
+                    children: const [
+                      _DashboardMetricCard(
+                        label: 'Total retailers',
+                        value: '128',
+                        trend: '+8 this month',
+                        icon: Icons.storefront_outlined,
+                        tone: _blue,
+                      ),
+                      _DashboardMetricCard(
+                        label: "Today's visits",
+                        value: '12',
+                        trend: '3 remaining',
+                        icon: Icons.route,
+                        tone: Color(0xFF5B67D9),
+                      ),
+                      _DashboardMetricCard(
+                        label: 'Completed visits',
+                        value: '9',
+                        trend: '75% of today',
+                        icon: Icons.check_circle_outline,
+                        tone: Color(0xFF278A68),
+                      ),
+                      _DashboardMetricCard(
+                        label: 'Pending visits',
+                        value: '3',
+                        trend: 'Next 11:30 AM',
+                        icon: Icons.pending_actions_outlined,
+                        tone: Color(0xFFE89B31),
+                      ),
+                      _DashboardMetricCard(
+                        label: 'Total orders',
+                        value: '86',
+                        trend: '+12 today',
+                        icon: Icons.receipt_long_outlined,
+                        tone: Color(0xFF7C58C7),
+                      ),
+                      _DashboardMetricCard(
+                        label: 'Daily sales',
+                        value: '₹48.6K',
+                        trend: '+14.2%',
+                        icon: Icons.payments_outlined,
+                        tone: Color(0xFF278A68),
+                      ),
+                      _DashboardMetricCard(
+                        label: 'Monthly sales',
+                        value: '₹9.84L',
+                        trend: '+9.8%',
+                        icon: Icons.monitoring_outlined,
+                        tone: _blue,
+                      ),
+                      _DashboardMetricCard(
+                        label: 'Target achievement',
+                        value: '82%',
+                        trend: '₹1.16L to target',
+                        icon: Icons.flag_outlined,
+                        tone: Color(0xFFE89B31),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  if (isWide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: _SalesChartCard(
+                            period: _chartPeriod,
+                            onPeriodChanged: (period) =>
+                                setState(() => _chartPeriod = period),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        const Expanded(
+                          flex: 2,
+                          child: _TargetAchievementCard(),
+                        ),
+                      ],
+                    )
+                  else
+                    Column(
+                      children: [
+                        _SalesChartCard(
+                          period: _chartPeriod,
+                          onPeriodChanged: (period) =>
+                              setState(() => _chartPeriod = period),
+                        ),
+                        const SizedBox(height: 14),
+                        const _TargetAchievementCard(),
+                      ],
+                    ),
+                  const SizedBox(height: 26),
                   if (isWide)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,6 +640,341 @@ class _TodayBeatView extends StatelessWidget {
         ),
         const SizedBox(width: 8),
       ],
+    );
+  }
+}
+
+class _DashboardMetricCard extends StatelessWidget {
+  const _DashboardMetricCard({
+    required this.label,
+    required this.value,
+    required this.trend,
+    required this.icon,
+    required this.tone,
+  });
+
+  final String label;
+  final String value;
+  final String trend;
+  final IconData icon;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: _muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: tone.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: tone, size: 18),
+              ),
+            ],
+          ),
+          const Spacer(),
+          Text(
+            value,
+            style: const TextStyle(
+              color: _ink,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            trend,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: tone,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SalesChartCard extends StatefulWidget {
+  const _SalesChartCard({
+    required this.period,
+    required this.onPeriodChanged,
+  });
+
+  final int period;
+  final ValueChanged<int> onPeriodChanged;
+
+  @override
+  State<_SalesChartCard> createState() => _SalesChartCardState();
+}
+
+class _SalesChartCardState extends State<_SalesChartCard> {
+  int? _selectedIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final values = widget.period == 7
+        ? const [28.0, 42.0, 36.0, 58.0, 49.0, 67.0, 61.0]
+        : const [22.0, 31.0, 38.0, 35.0, 52.0, 46.0, 63.0];
+    final labels = widget.period == 7
+        ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        : const ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'];
+    final selected = _selectedIndex == null ? null : values[_selectedIndex!];
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sales performance',
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'Tap a bar to inspect the value',
+                      style: TextStyle(color: _muted, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+              SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: 7, label: Text('7D')),
+                  ButtonSegment(value: 30, label: Text('30D')),
+                ],
+                selected: {widget.period},
+                onSelectionChanged: (selection) {
+                  setState(() => _selectedIndex = null);
+                  widget.onPeriodChanged(selection.first);
+                },
+                style: const ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            height: 190,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < values.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => setState(
+                        () => _selectedIndex = i,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            _selectedIndex == i
+                                ? '₹${values[i].round()}K'
+                                : '',
+                            style: const TextStyle(
+                              color: _blue,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            height: values[i] * 1.7,
+                            margin: const EdgeInsets.symmetric(horizontal: 7),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: _selectedIndex == i
+                                    ? [_blueDark, _blue]
+                                    : [
+                                        _blue.withValues(alpha: 0.48),
+                                        _blue.withValues(alpha: 0.78),
+                                      ],
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                              ),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(8),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            labels[i],
+                            style: TextStyle(
+                              color: _selectedIndex == i ? _blue : _muted,
+                              fontSize: 11,
+                              fontWeight: _selectedIndex == i
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (selected != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                'Selected sales: ₹${selected.round()}K',
+                style: const TextStyle(
+                  color: _blue,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TargetAchievementCard extends StatelessWidget {
+  const _TargetAchievementCard();
+
+  @override
+  Widget build(BuildContext context) {
+    const achievement = 82.0;
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Target achievement',
+            style: TextStyle(
+              color: _ink,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Monthly sales target',
+            style: TextStyle(color: _muted, fontSize: 12),
+          ),
+          const SizedBox(height: 22),
+          Center(
+            child: SizedBox(
+              width: 150,
+              height: 150,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox(
+                    width: 150,
+                    height: 150,
+                    child: CircularProgressIndicator(
+                      value: achievement / 100,
+                      strokeWidth: 14,
+                      backgroundColor: _blueSoft,
+                      valueColor: const AlwaysStoppedAnimation(_blue),
+                      strokeCap: StrokeCap.round,
+                    ),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${achievement.round()}%',
+                        style: const TextStyle(
+                          color: _ink,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const Text(
+                        'achieved',
+                        style: TextStyle(color: _muted, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Achieved', style: TextStyle(color: _muted)),
+              Text(
+                '₹9.84L',
+                style: TextStyle(color: _ink, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Remaining', style: TextStyle(color: _muted)),
+              Text(
+                '₹1.16L',
+                style: TextStyle(color: _ink, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
