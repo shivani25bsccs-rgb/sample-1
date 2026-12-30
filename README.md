@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Safora — Enterprise Safety Management System (EHS)
 
 A modern, responsive **Environment, Health & Safety (EHS)** web application built with **React 18**, **TypeScript**, **Vite**, **Tailwind CSS**, **Lucide Icons**, and **Recharts**.
@@ -86,3 +87,6 @@ npm run preview
 - **Charts:** Recharts
 - **Icons:** Lucide React
 - **Persistence:** Browser `localStorage` / `sessionStorage`
+=======
+# sample-1
+>>>>>>> e981e864252491db906dbf3b1fe54ea4095f7905

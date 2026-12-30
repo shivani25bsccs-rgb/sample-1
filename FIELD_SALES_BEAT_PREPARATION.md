@@ -20,3 +20,5 @@ flutter test
 ```
 
 The foundation includes beat route/customer/stop models, an in-memory repository, responsive Material 3 navigation, today-beat progress, visit cards, customer directory, and profile screens. The blue-and-white interface adapts from mobile bottom navigation to a desktop navigation rail.
+
+FieldSales Beat also includes a local demo authentication flow with email/password validation, password visibility controls, registration, reset-request UI, salted SHA-256 password hashing, login throttling, and role-aware Sales Executive/Manager navigation. It is not a production identity system: accounts are in memory, password reset does not send email, and credentials need to move to a server-backed identity provider before release.

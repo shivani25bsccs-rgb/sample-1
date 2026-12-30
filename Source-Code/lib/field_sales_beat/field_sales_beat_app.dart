@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'auth/auth_models.dart';
 import 'data/beat_repository.dart';
 import 'models/beat_models.dart';
 
@@ -97,7 +98,14 @@ class FieldSalesBeatApp extends StatelessWidget {
 }
 
 class FieldSalesBeatShell extends StatefulWidget {
-  const FieldSalesBeatShell({super.key});
+  const FieldSalesBeatShell({
+    super.key,
+    this.user,
+    this.onLogout,
+  });
+
+  final FieldSalesAuthUser? user;
+  final VoidCallback? onLogout;
 
   @override
   State<FieldSalesBeatShell> createState() => _FieldSalesBeatShellState();
@@ -107,29 +115,37 @@ class _FieldSalesBeatShellState extends State<FieldSalesBeatShell> {
   final BeatRepository _repository = const BeatRepository();
   int _selectedIndex = 0;
 
-  static const _items = [
-    (icon: Icons.route_outlined, active: Icons.route, label: 'Today'),
-    (
-      icon: Icons.checklist_outlined,
-      active: Icons.checklist,
-      label: 'Visits',
-    ),
-    (
-      icon: Icons.storefront_outlined,
-      active: Icons.storefront,
-      label: 'Customers',
-    ),
-    (icon: Icons.person_outline, active: Icons.person, label: 'Profile'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final route = _repository.getRoutes().first;
+    final isManager =
+        widget.user?.role == FieldSalesRole.manager;
+    final items = [
+      (icon: Icons.route_outlined, active: Icons.route, label: 'Today'),
+      (
+        icon: Icons.checklist_outlined,
+        active: Icons.checklist,
+        label: 'Visits',
+      ),
+      (
+        icon: Icons.storefront_outlined,
+        active: Icons.storefront,
+        label: 'Customers',
+      ),
+      if (isManager)
+        (
+          icon: Icons.groups_outlined,
+          active: Icons.groups,
+          label: 'Team',
+        ),
+      (icon: Icons.person_outline, active: Icons.person, label: 'Profile'),
+    ];
     final screens = [
       _TodayBeatView(route: route),
       _VisitsView(route: route),
       const _CustomersView(),
-      const _ProfileView(),
+      if (isManager) const _TeamView(),
+      _ProfileView(user: widget.user, onLogout: widget.onLogout),
     ];
 
     return LayoutBuilder(
@@ -146,6 +162,7 @@ class _FieldSalesBeatShellState extends State<FieldSalesBeatShell> {
               _DesktopNavigation(
                 selectedIndex: _selectedIndex,
                 onSelect: (index) => setState(() => _selectedIndex = index),
+                isManager: isManager,
               ),
               Expanded(child: content),
             ],
@@ -159,7 +176,7 @@ class _FieldSalesBeatShellState extends State<FieldSalesBeatShell> {
             onDestinationSelected: (index) =>
                 setState(() => _selectedIndex = index),
             destinations: [
-              for (final item in _items)
+              for (final item in items)
                 NavigationDestination(
                   icon: Icon(item.icon),
                   selectedIcon: Icon(item.active),
@@ -177,28 +194,36 @@ class _DesktopNavigation extends StatelessWidget {
   const _DesktopNavigation({
     required this.selectedIndex,
     required this.onSelect,
+    required this.isManager,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
-
-  static const _items = [
-    (icon: Icons.route_outlined, active: Icons.route, label: 'Today'),
-    (
-      icon: Icons.checklist_outlined,
-      active: Icons.checklist,
-      label: 'Visits',
-    ),
-    (
-      icon: Icons.storefront_outlined,
-      active: Icons.storefront,
-      label: 'Customers',
-    ),
-    (icon: Icons.person_outline, active: Icons.person, label: 'Profile'),
-  ];
+  final bool isManager;
 
   @override
   Widget build(BuildContext context) {
+    final items = [
+      (icon: Icons.route_outlined, active: Icons.route, label: 'Today'),
+      (
+        icon: Icons.checklist_outlined,
+        active: Icons.checklist,
+        label: 'Visits',
+      ),
+      (
+        icon: Icons.storefront_outlined,
+        active: Icons.storefront,
+        label: 'Customers',
+      ),
+      if (isManager)
+        (
+          icon: Icons.groups_outlined,
+          active: Icons.groups,
+          label: 'Team',
+        ),
+      (icon: Icons.person_outline, active: Icons.person, label: 'Profile'),
+    ];
+
     return Container(
       width: 248,
       decoration: const BoxDecoration(
@@ -240,7 +265,7 @@ class _DesktopNavigation extends StatelessWidget {
                 ],
               ),
             ),
-            for (var i = 0; i < _items.length; i++)
+            for (var i = 0; i < items.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -261,13 +286,13 @@ class _DesktopNavigation extends StatelessWidget {
                         children: [
                           Icon(
                             i == selectedIndex
-                                ? _items[i].active
-                                : _items[i].icon,
+                                ? items[i].active
+                                : items[i].icon,
                             color: i == selectedIndex ? _blue : _muted,
                           ),
                           const SizedBox(width: 14),
                           Text(
-                            _items[i].label,
+                            items[i].label,
                             style: TextStyle(
                               color: i == selectedIndex ? _blue : _muted,
                               fontWeight: i == selectedIndex
@@ -927,7 +952,10 @@ class _CustomersView extends StatelessWidget {
 }
 
 class _ProfileView extends StatelessWidget {
-  const _ProfileView();
+  const _ProfileView({required this.user, required this.onLogout});
+
+  final FieldSalesAuthUser? user;
+  final VoidCallback? onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -943,9 +971,9 @@ class _ProfileView extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: _border),
             ),
-            child: const Column(
+            child: Column(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 34,
                   backgroundColor: _blue,
                   child: Text(
@@ -957,16 +985,26 @@ class _ProfileView extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Text(
-                  'Alex Rivera',
-                  style: TextStyle(
+                  user?.name ?? 'Field Sales User',
+                  style: const TextStyle(
                     color: _ink,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                Text('Field Sales Executive', style: TextStyle(color: _muted)),
+                Text(
+                  user?.role.label ?? 'Field Sales',
+                  style: const TextStyle(color: _muted),
+                ),
+                if (user != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    user!.email,
+                    style: const TextStyle(color: _muted, fontSize: 12),
+                  ),
+                ],
               ],
             ),
           ),
@@ -985,6 +1023,56 @@ class _ProfileView extends StatelessWidget {
             icon: Icons.help_outline,
             title: 'Help & support',
             subtitle: 'Get assistance from your team',
+          ),
+          if (onLogout != null)
+            FilledButton.icon(
+              onPressed: onLogout,
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFB84A39),
+                minimumSize: const Size.fromHeight(48),
+              ),
+              icon: const Icon(Icons.logout),
+              label: const Text('Sign out'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TeamView extends StatelessWidget {
+  const _TeamView();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Team')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: const [
+          Text(
+            'Team performance',
+            style: TextStyle(
+              color: _ink,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Manager-only view for reviewing field execution.',
+            style: TextStyle(color: _muted),
+          ),
+          SizedBox(height: 20),
+          _SettingsTile(
+            icon: Icons.person_outline,
+            title: 'Alex Rivera',
+            subtitle: 'Sales Executive • 1 of 3 visits completed',
+          ),
+          _SettingsTile(
+            icon: Icons.person_outline,
+            title: 'Sam Patel',
+            subtitle: 'Sales Executive • 2 of 4 visits completed',
           ),
         ],
       ),
